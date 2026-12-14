@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMPROK AI - Generator Program Kerja Urusan Sekolah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Pengaturan khusus cetak dokumen resmi */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 6px 8px !important;
+                color: #000 !important;
+                font-size: 11pt !important;
+            }
+            th {
+                background-color: #f3f4f6 !important;
+                -webkit-print-color-adjust: exact;
+            }
+            .kop-link {
+                color: #1d4ed8 !important;
+                text-decoration: underline !important;
+            }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Layout Utama -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Sidebar Navigasi Bidang Urusan & Identitas Sekolah (Default tampil) -->
+        <aside id="app-sidebar" class="w-full lg:w-[330px] bg-white dark:bg-slate-800 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0 transition-all duration-200 no-print">
+            <!-- Header Brand -->
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shrink-0">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base tracking-tight text-slate-900 dark:text-white leading-tight">SIMPROK SMP</h1>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Program Kerja Urusan</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <!-- Tombol Dark Mode -->
+                    <button id="theme-toggle" class="p-2.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition cursor-pointer" title="Ganti Tema">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Bidang Urusan & Panel Identitas -->
+            <div class="p-4 flex-1 overflow-y-auto space-y-6">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 px-2">Pilih Bidang Urusan</p>
+                    <nav id="bidang-nav" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+                        <!-- Dirender via JS -->
+                    </nav>
+                </div>
+
+                <!-- Panel Input Identitas & Logo Pemkab / Sekolah Langsung di Sidebar -->
+                <div class="pt-5 border-t border-slate-200 dark:border-slate-700 space-y-3.5">
+                    <div class="flex items-center justify-between px-1">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-school text-blue-600"></i>
+                            <span>Identitas & Kop SMP</span>
+                        </p>
+                        <button type="button" onclick="openModal('modal-sekolah')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer" title="Edit Pengesahan & Detail Lengkap">
+                            TTD / Detail <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Input Upload Logo Pemkab & Logo Sekolah -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <!-- Logo Pemkab -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+                            <div class="w-14 h-14 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 flex items-center justify-center overflow-hidden mb-1.5 p-1">
+                                <img id="sidebar-preview-pemkab" alt="Logo Pemkab" class="max-w-full max-h-full object-contain">
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Logo Pemkab</span>
+                            <div class="flex items-center gap-1 w-full">
+                                <label class="flex-1 py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-[11px] font-semibold cursor-pointer transition text-center">
+                                    <i class="fa-solid fa-upload mr-1"></i>Unggah
+                                    <input type="file" accept="image/*" onchange="handleLogoUpload(event, 'pemkab')" class="hidden">
+                                </label>
+                                <button type="button" onclick="resetLogo('pemkab')" class="p-1.5 rounded-lg bg-slate-200/70 hover:bg-rose-100 text-slate-500 hover:text-rose-600 dark:bg-slate-800 dark:hover:bg-rose-900/40 text-[11px] transition cursor-pointer" title="Reset ke Logo Default">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Logo Sekolah -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+                            <div class="w-14 h-14 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 flex items-center justify-center overflow-hidden mb-1.5 p-1">
+                                <img id="sidebar-preview-sekolah" alt="Logo Sekolah" class="max-w-full max-h-full object-contain">
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Logo Sekolah</span>
+                            <div class="flex items-center gap-1 w-full">
+                                <label class="flex-1 py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-[11px] font-semibold cursor-pointer transition text-center">
+                                    <i class="fa-solid fa-upload mr-1"></i>Unggah
+                                    <input type="file" accept="image/*" onchange="handleLogoUpload(event, 'sekolah')" class="hidden">
+                                </label>
+                                <button type="button" onclick="resetLogo('sekolah')" class="p-1.5 rounded-lg bg-slate-200/70 hover:bg-rose-100 text-slate-500 hover:text-rose-600 dark:bg-slate-800 dark:hover:bg-rose-900/40 text-[11px] transition cursor-pointer" title="Reset ke Logo Default">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Input Cepat Identitas Sekolah di Sidebar -->
+                    <div class="space-y-2.5 bg-slate-50 dark:bg-slate-900/50 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Pemerintah Kabupaten / Kota</label>
+                            <input type="text" id="sb-instansi" oninput="syncSidebarIdentity()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Nama Sekolah (SMP)</label>
+                            <input type="text" id="sb-nama-sekolah" oninput="syncSidebarIdentity()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Alamat Lengkap</label>
+                            <input type="text" id="sb-alamat" oninput="syncSidebarIdentity()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Laman / Website</label>
+                                <input type="text" id="sb-website" oninput="syncSidebarIdentity()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">E-Mail</label>
+                                <input type="text" id="sb-email" oninput="syncSidebarIdentity()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tahun Pelajaran</label>
+                            <input type="text" id="sb-tahun" oninput="syncSidebarIdentity()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="p-4 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 hidden lg:flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Ditenagai Gemini AI</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold text-[11px]">Khusus SMP</span>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <main class="flex-1 flex flex-col min-w-0">
+            
+            <!-- Top Action Bar -->
+            <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                <div class="flex items-start sm:items-center gap-3">
+                    <!-- Tombol Garis Tiga (≡) di sisi kiri atas untuk sembunyikan/tampilkan menu sidebar -->
+                    <button type="button" onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition cursor-pointer shrink-0" title="Sembunyikan / Tampilkan Menu Sidebar">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <span id="header-icon" class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-book-open"></i>
+                            </span>
+                            <h2 id="header-title" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Wakasek Kurikulum</h2>
+                        </div>
+                        <p id="header-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Perencanaan pembelajaran, asesmen, dan pengembangan kurikulum satuan pendidikan.</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openModal('modal-ai')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold text-sm shadow-sm hover:shadow flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Generate AI</span>
+                    </button>
+                    <button onclick="openAddProgramModal()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium text-sm flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Manual</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-medium text-sm flex items-center gap-2 transition cursor-pointer" title="Unduh CSV / Excel">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span class="hidden md:inline">Excel/CSV</span>
+                    </button>
+                    <button onclick="printDokumen()" class="px-4 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-600 hover:bg-slate-900 dark:hover:bg-slate-500 text-white font-medium text-sm flex items-center gap-2 transition cursor-pointer" title="Cetak Dokumen Resmi / Simpan PDF">
+                        <i class="fa-solid fa-print"></i>
+                        <span class="hidden md:inline">Cetak / PDF</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Ringkasan & Dokumen Cetak -->
+            <div class="p-5 sm:p-8 lg:px-10 flex-1 overflow-y-auto space-y-6 max-w-[1480px] w-full mx-auto">
+                
+                <!-- Kartu Statistik (Tidak ikut tercetak) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Program Bidang</p>
+                            <p id="stat-total-program" class="text-2xl font-bold text-slate-900 dark:text-white">0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Periode Aktif</p>
+                            <p id="stat-periode-aktif" class="text-lg font-bold text-slate-900 dark:text-white">Tahunan</p>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Program Terlaksana</p>
+                            <p id="stat-terlaksana" class="text-2xl font-bold text-slate-900 dark:text-white">0%</p>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-folder-tree"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Seluruh Urusan</p>
+                            <p id="stat-semua-bidang" class="text-2xl font-bold text-slate-900 dark:text-white">0 Program</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter, Pilihan Periode & Pencarian Tabel (Tidak ikut tercetak) -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-center no-print">
+                    <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                        <!-- Pilihan Periode Tahunan / Per Semester -->
+                        <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
+                            <button type="button" onclick="setPeriode('Tahunan')" id="btn-periode-Tahunan" class="periode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Tahunan</button>
+                            <button type="button" onclick="setPeriode('Semester Ganjil')" id="btn-periode-Semester Ganjil" class="periode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Sem. Ganjil</button>
+                            <button type="button" onclick="setPeriode('Semester Genap')" id="btn-periode-Semester Genap" class="periode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Sem. Genap</button>
+                        </div>
+                        <div class="relative w-full sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="search-input" onkeyup="renderTable()" placeholder="Cari program, sasaran, PJ..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                        <select id="filter-kategori" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Rutin">Program Rutin</option>
+                            <option value="Pengembangan">Pengembangan / Inovasi</option>
+                            <option value="Insidental">Insidental / Lomba</option>
+                        </select>
+                        <select id="filter-status" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="ALL">Semua Status</option>
+                            <option value="Direncanakan">Direncanakan</option>
+                            <option value="Berjalan">Sedang Berjalan</option>
+                            <option value="Terlaksana">Terlaksana</option>
+                        </select>
+                        <button onclick="confirmClearBidang()" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-sm font-medium transition cursor-pointer" title="Kosongkan tabel bidang ini">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AREA DOKUMEN & TABEL PROGRAM KERJA (Area Cetak Resmi) -->
+                <div id="printable-area" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-10 lg:p-12">
+                    
+                    <!-- Kop Dokumen Resmi Persis Contoh Lampiran (Logo Pemkab - Teks - Logo Sekolah & Garis Tebal) -->
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between gap-4 sm:gap-8 pb-3.5 border-b-[4px] border-slate-950 dark:border-slate-200">
+                            <!-- Logo Kiri: Pemerintah Kabupaten -->
+                            <div class="w-16 h-20 sm:w-20 sm:h-24 shrink-0 flex items-center justify-center">
+                                <img id="doc-logo-pemkab" alt="Logo Pemkab" class="max-w-full max-h-full object-contain">
+                            </div>
+
+                            <!-- Teks Tengah Kop Surat -->
+                            <div class="flex-1 text-center leading-snug">
+                                <p id="doc-instansi" class="text-sm sm:text-lg font-normal uppercase tracking-wide text-slate-900 dark:text-slate-100">PEMERINTAH KABUPATEN SITUBONDO</p>
+                                <h3 id="doc-nama-sekolah" class="text-xl sm:text-[26px] font-extrabold uppercase tracking-wide text-slate-950 dark:text-white mt-0.5">SMP NEGERI 3 BESUKI</h3>
+                                <p id="doc-alamat-sekolah" class="text-xs sm:text-[15px] text-slate-900 dark:text-slate-200 mt-1">Jalan Gunung Ringgit Besuki, Situbondo, Jawa Timur 68356,</p>
+                                <p class="text-xs sm:text-[15px] italic text-slate-900 dark:text-slate-200 mt-0.5">
+                                    Laman <span id="doc-website-sekolah" class="kop-link text-blue-700 dark:text-blue-400 underline">www.smpn3besuki.sch.id</span>
+                                    &nbsp;E-Mail : <span id="doc-email-sekolah" class="kop-link text-blue-700 dark:text-blue-400 underline">admin@smpn3besuki.sch.id</span>
+                                </p>
+                            </div>
+
+                            <!-- Logo Kanan: Logo Sekolah -->
+                            <div class="w-16 h-20 sm:w-20 sm:h-24 shrink-0 flex items-center justify-center">
+                                <img id="doc-logo-sekolah" alt="Logo Sekolah" class="max-w-full max-h-full object-contain">
+                            </div>
+                        </div>
+
+                        <!-- Judul Program Kerja -->
+                        <div class="mt-6 text-center">
+                            <h4 id="doc-judul-program" class="text-base sm:text-lg font-bold uppercase text-slate-900 dark:text-white tracking-wide">PROGRAM KERJA TAHUNAN WAKASEK BIDANG KURIKULUM</h4>
+                            <p id="doc-tahun-pelajaran" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mt-0.5">Tahun Pelajaran 2026/2027</p>
+                        </div>
+                    </div>
+
+                    <!-- Indikator Loading AI -->
+                    <div id="ai-loading-banner" class="hidden mb-6 p-4 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 flex items-center gap-4 no-print">
+                        <div class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                        <div>
+                            <p class="font-semibold text-indigo-900 dark:text-indigo-200 text-sm">AI sedang menyusun program kerja & matriks jadwal...</p>
+                            <p class="text-xs text-indigo-700 dark:text-indigo-300">Menyesuaikan kegiatan, target capaian, dan pemetaan bulan pelaksanaan sesuai periode pilihan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tabel 1: Rincian Program Kerja -->
+                    <div class="mb-9">
+                        <h5 class="text-sm sm:text-base font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-blue-600 rounded-full inline-block no-print"></span>
+                            A. Rincian Program Kerja & Target Capaian
+                        </h5>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 border-y border-slate-300 dark:border-slate-600">
+                                        <th class="py-3.5 px-3 font-semibold text-center w-12">No</th>
+                                        <th class="py-3.5 px-3.5 font-semibold min-w-[230px]">Nama Program & Kegiatan</th>
+                                        <th class="py-3.5 px-3.5 font-semibold min-w-[220px]">Tujuan & Target Capaian</th>
+                                        <th class="py-3.5 px-3.5 font-semibold min-w-[140px]">Sasaran</th>
+                                        <th class="py-3.5 px-3.5 font-semibold min-w-[140px]">Periode & Waktu</th>
+                                        <th class="py-3.5 px-3.5 font-semibold min-w-[140px]">Penanggung Jawab</th>
+                                        <th class="py-3.5 px-3 font-semibold text-center min-w-[115px] no-print">Status</th>
+                                        <th class="py-3.5 px-3 font-semibold text-center w-24 no-print">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="program-table-body" class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <!-- Diisi secara dinamis via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tabel 2: Matriks Jadwal Pelaksanaan Bulanan -->
+                    <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <h5 class="text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-indigo-600 rounded-full inline-block no-print"></span>
+                                B. Matriks Jadwal Pelaksanaan (<span id="matriks-periode-label">Tahunan</span>)
+                            </h5>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 no-print">
+                                <i class="fa-solid fa-hand-pointer mr-1 text-blue-500"></i> Klik kotak bulan pada matriks untuk menandai/mengubah jadwal pelaksanaan.
+                            </p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead id="matriks-table-head">
+                                    <!-- Header bulan dirender dinamis sesuai Tahunan / Semester -->
+                                </thead>
+                                <tbody id="matriks-table-body" class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <!-- Baris matriks jadwal dirender dinamis via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-2.5 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-4 h-4 rounded bg-blue-600 text-white inline-flex items-center justify-center text-[10px] font-bold">✓</span>
+                                Terjadwal Dilaksanakan
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-4 h-4 rounded border border-slate-300 dark:border-slate-600 inline-block"></span>
+                                Tidak Terjadwal
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Tanda Tangan Pengesahan (Tampil di bagian bawah dokumen) -->
+                    <div class="mt-10 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-8 text-sm">
+                        <div class="text-center sm:text-left sm:pl-32 lg:pl-44">
+                            <p class="text-slate-600 dark:text-slate-400">Mengetahui,</p>
+                            <p class="font-semibold text-slate-900 dark:text-white">Kepala Sekolah</p>
+                            <div class="h-20"></div>
+                            <p id="doc-nama-kepsek" class="font-bold underline text-slate-900 dark:text-white">Drs. H. Ahmad Fauzi, M.Pd.</p>
+                            <p id="doc-nip-kepsek" class="text-xs text-slate-500 dark:text-slate-400">NIP. 19700515 199512 1 002</p>
+                        </div>
+                        <div class="text-center sm:text-left sm:pl-48 lg:pl-64">
+                            <p id="doc-tempat-tanggal" class="text-slate-600 dark:text-slate-400">Besuki, Juli 2026</p>
+                            <p id="doc-jabatan-pj" class="font-semibold text-slate-900 dark:text-white">Wakasek Bidang Kurikulum</p>
+                            <div class="h-20"></div>
+                            <p id="doc-nama-pj" class="font-bold underline text-slate-900 dark:text-white">Siti Aminah, S.Pd., M.Si.</p>
+                            <p id="doc-nip-pj" class="text-xs text-slate-500 dark:text-slate-400">NIP. 19820810 200604 2 015</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODAL 1: GENERATE PROGRAM DENGAN AI ================= -->
+    <div id="modal-ai" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-in">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+                    <h3 class="font-bold text-base">Generate Program Kerja AI</h3>
+                </div>
+                <button onclick="closeModal('modal-ai')" class="text-white/80 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="form-ai" onsubmit="handleGenerateAI(event)" class="p-4 sm:p-5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Bidang Urusan</label>
+                        <input type="text" id="ai-bidang-display" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300 dark:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Jenjang Sekolah</label>
+                        <input type="text" id="ai-jenjang" value="SMP / MTs (Fase D)" readonly class="w-full px-3 py-2 rounded-xl bg-blue-50/70 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-xs font-semibold text-blue-700 dark:text-blue-300">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Periode Program</label>
+                        <select id="ai-periode" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs focus:ring-2 focus:ring-blue-500">
+                            <option value="Tahunan">Tahunan (Jul - Jun)</option>
+                            <option value="Semester Ganjil">Sem. Ganjil (Jul - Des)</option>
+                            <option value="Semester Genap">Sem. Genap (Jan - Jun)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Jumlah Program</label>
+                        <select id="ai-jumlah" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs focus:ring-2 focus:ring-blue-500">
+                            <option value="5">5 Program</option>
+                            <option value="7" selected>7 Program</option>
+                            <option value="10">10 Program</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Fokus / Tema Khusus (Opsional)</label>
+                    <textarea id="ai-fokus" rows="2" placeholder="Contoh: Penguatan literasi numerasi, digitalisasi pembelajaran, atau persiapan akreditasi..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Mode Penambahan</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                            <input type="radio" name="ai-mode" value="append" checked class="text-blue-600">
+                            <span class="text-xs font-medium">Tambahkan ke tabel</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                            <input type="radio" name="ai-mode" value="replace" class="text-blue-600">
+                            <span class="text-xs font-medium">Ganti isi tabel lama</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2.5 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closeModal('modal-ai')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Batal</button>
+                    <button type="submit" id="btn-submit-ai" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Mulai Generate AI</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: TAMBAH / EDIT PROGRAM MANUAL ================= -->
+    <div id="modal-program" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <h3 id="modal-program-title" class="font-bold text-lg text-slate-900 dark:text-white">Tambah Program Kerja</h3>
+                <button onclick="closeModal('modal-program')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="form-program" onsubmit="handleSaveProgram(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="prog-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Program / Kegiatan *</label>
+                        <input type="text" id="prog-nama" required placeholder="Contoh: Workshop Penyusunan Modul Ajar" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Kategori</label>
+                        <select id="prog-kategori" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="Rutin">Rutin</option>
+                            <option value="Pengembangan">Pengembangan</option>
+                            <option value="Insidental">Insidental</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Tujuan & Target Capaian *</label>
+                    <textarea id="prog-tujuan" rows="2" required placeholder="Contoh: 100% guru memiliki perangkat ajar lengkap sebelum semester dimulai" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Sasaran Kegiatan *</label>
+                    <input type="text" id="prog-sasaran" required placeholder="Contoh: Seluruh Guru Mapel / Peserta Didik" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Periode Program</label>
+                        <select id="prog-periode" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="Tahunan">Tahunan (Juli - Juni)</option>
+                            <option value="Semester Ganjil">Semester Ganjil (Juli - Desember)</option>
+                            <option value="Semester Genap">Semester Genap (Januari - Juni)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Keterangan Waktu Pelaksanaan *</label>
+                        <input type="text" id="prog-waktu" required placeholder="Contoh: Awal Semester / Setiap Bulan" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Penanggung Jawab *</label>
+                        <input type="text" id="prog-pj" required placeholder="Contoh: Wakasek Kurikulum" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Status Pelaksanaan</label>
+                        <select id="prog-status" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="Direncanakan">Direncanakan</option>
+                            <option value="Berjalan">Sedang Berjalan</option>
+                            <option value="Terlaksana">Terlaksana</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Matriks Bulan Pelaksanaan</label>
+                    <div id="prog-bulan-checkboxes" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+                </div>
+
+                <div class="pt-4 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closeModal('modal-program')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">Simpan Program</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: IDENTITAS SEKOLAH & PENGESAHAN ================= -->
+    <div id="modal-sekolah" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-xl w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Pengaturan Kop & Pengesahan TTD</h3>
+                <button onclick="closeModal('modal-sekolah')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="form-sekolah" onsubmit="handleSaveSekolah(event)" class="p-6 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Pemerintah Kabupaten / Kota</label>
+                    <input type="text" id="set-instansi" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Sekolah</label>
+                        <input type="text" id="set-nama-sekolah" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Tahun Pelajaran</label>
+                        <input type="text" id="set-tahun" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Alamat Sekolah</label>
+                    <input type="text" id="set-alamat" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Laman / Website</label>
+                        <input type="text" id="set-website" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">E-Mail Sekolah</label>
+                        <input type="text" id="set-email" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-700">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Kepala Sekolah</label>
+                        <input type="text" id="set-kepsek" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">NIP Kepala Sekolah</label>
+                        <input type="text" id="set-nip-kepsek" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Penanggung Jawab Bidang Ini</label>
+                        <input type="text" id="set-pj-nama" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">NIP Penanggung Jawab</label>
+                        <input type="text" id="set-pj-nip" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Kota & Tanggal Pengesahan</label>
+                    <input type="text" id="set-tempat-tgl" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm">
+                </div>
+
+                <div class="pt-4 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closeModal('modal-sekolah')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: KONFIRMASI HAPUS (Pengganti confirm) ================= -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full border border-slate-200 dark:border-slate-700 shadow-2xl p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 mx-auto flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h4 id="confirm-title" class="font-bold text-lg text-slate-900 dark:text-white">Hapus Data?</h4>
+                <p id="confirm-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition">Batal</button>
+                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI BIDANG URUSAN SEKOLAH (KHUSUS SMP) & KALENDER BULANAN
+        // =========================================================================
+        const BIDANG_LIST = [
+            { id: 'kurikulum', short: 'Wakasek Kurikulum', nama: 'Wakasek Bidang Kurikulum', jabatan: 'Wakasek Bidang Kurikulum', icon: 'fa-book-open', deskripsi: 'Perencanaan pembelajaran Fase D, asesmen sumatif, TKA (Tes Kemampuan Akademik) khusus kelas IX, dan pengembangan Kurikulum Satuan Pendidikan (KSP) SMP.', defaultPJ: 'Siti Aminah, S.Pd., M.Si.', defaultNIP: 'NIP. 19820810 200604 2 015' },
+            { id: 'kesiswaan', short: 'Wakasek Kesiswaan', nama: 'Wakasek Bidang Kesiswaan', jabatan: 'Wakasek Bidang Kesiswaan', icon: 'fa-users', deskripsi: 'Pembinaan karakter remaja SMP, OSIS/MPK, MPLS ramah anak, ekstrakurikuler, serta lomba OSN/FLS2N/O2SN.', defaultPJ: 'Budi Santoso, S.Pd.', defaultNIP: 'NIP. 19800412 200501 1 009' },
+            { id: 'humas', short: 'Wakasek Humas', nama: 'Wakasek Bidang Humas', jabatan: 'Wakasek Bidang Humas', icon: 'fa-handshake', deskripsi: 'Kemitraan komite sekolah, orang tua wali murid, publikasi laman resmi SMP, dan koordinasi SPMB/PPDB.', defaultPJ: 'Rina Marlina, S.Pd.', defaultNIP: 'NIP. 19851120 200902 2 011' },
+            { id: 'lab_ipa', short: 'Kepala Lab IPA', nama: 'Kepala Laboratorium IPA', jabatan: 'Kepala Laboratorium IPA', icon: 'fa-flask', deskripsi: 'Pengelolaan alat & bahan IPA Terpadu (Fisika, Kimia, Biologi dasar), K3 laboratorium, dan jadwal praktikum Fase D.', defaultPJ: 'Drs. Hendra Wijaya', defaultNIP: 'NIP. 19750308 200012 1 004' },
+            { id: 'lab_tik', short: 'Kepala Lab TIK', nama: 'Kepala Laboratorium TIK', jabatan: 'Kepala Laboratorium TIK', icon: 'fa-computer', deskripsi: 'Perawatan PC & jaringan internet, kesiapan infrastruktur TKA (Tes Kemampuan Akademik) khusus kelas IX, dan dukungan pembelajaran Informatika.', defaultPJ: 'Andi Pratama, S.Kom.', defaultNIP: 'NIP. 19900714 201503 1 006' },
+            { id: 'perpustakaan', short: 'Kepala Perpustakaan', nama: 'Kepala Perpustakaan Sekolah', jabatan: 'Kepala Perpustakaan', icon: 'fa-book-bookmark', deskripsi: 'Sirkulasi buku paket & bacaan Fase D, digitalisasi katalog, serta Gerakan Literasi Sekolah (GLS).', defaultPJ: 'Nurul Hidayah, S.IP.', defaultNIP: 'NIP. 19880925 201402 2 008' },
+            { id: 'wali_kelas', short: 'Wali Kelas', nama: 'Koordinator & Wali Kelas VII–IX', jabatan: 'Wali Kelas', icon: 'fa-chalkboard-user', deskripsi: 'Administrasi kelas, keyakinan kelas, pemantauan kehadiran & perkembangan karakter remaja SMP, serta layanan home visit.', defaultPJ: 'Dewi Sartika, S.Pd.', defaultNIP: 'NIP. 19860217 201001 2 019' }
+        ];
+
+        const BULAN_LIST = [
+            { key: 'Jul', nama: 'Juli', sem: 'Semester Ganjil' },
+            { key: 'Ags', nama: 'Agustus', sem: 'Semester Ganjil' },
+            { key: 'Sep', nama: 'September', sem: 'Semester Ganjil' },
+            { key: 'Okt', nama: 'Oktober', sem: 'Semester Ganjil' },
+            { key: 'Nov', nama: 'November', sem: 'Semester Ganjil' },
+            { key: 'Des', nama: 'Desember', sem: 'Semester Ganjil' },
+            { key: 'Jan', nama: 'Januari', sem: 'Semester Genap' },
+            { key: 'Feb', nama: 'Februari', sem: 'Semester Genap' },
+            { key: 'Mar', nama: 'Maret', sem: 'Semester Genap' },
+            { key: 'Apr', nama: 'April', sem: 'Semester Genap' },
+            { key: 'Mei', nama: 'Mei', sem: 'Semester Genap' },
+            { key: 'Jun', nama: 'Juni', sem: 'Semester Genap' }
+        ];
+
+        // Data Awal Kosong (Hanya terisi sesuai pilihan / generate pengguna)
+        const DEFAULT_DATA = {
+            kurikulum: [],
+            kesiswaan: [],
+            humas: [],
+            lab_ipa: [],
+            lab_tik: [],
+            perpustakaan: [],
+            wali_kelas: []
+        };
+
+        // Bank Pengetahuan Program Kerja SMP (Berjalan otomatis tanpa API Key saat di-deploy di Vercel)
+        const SMART_PROGRAM_BANK = {
+            kurikulum: [
+                { nama: 'Penyusunan & Review Kurikulum Satuan Pendidikan (KSP)', kategori: 'Rutin', tujuan: 'Menyelaraskan dokumen KSP SMP Fase D dengan regulasi terbaru dan kebutuhan peserta didik', sasaran: 'Tim Pengembang Kurikulum & Guru Mapel', waktu: 'Awal Tahun Pelajaran', pj: 'Wakasek Kurikulum', bulan: ['Jul'] },
+                { nama: 'Workshop Penyusunan Perangkat Ajar & Modul Ajar Fase D', kategori: 'Pengembangan', tujuan: '100% guru menyusun ATP, Modul Ajar, dan instrumen asesmen berdiferensiasi', sasaran: 'Seluruh Guru Mata Pelajaran', waktu: 'Awal Semester Ganjil & Genap', pj: 'Wakasek Kurikulum', bulan: ['Jul', 'Jan'] },
+                { nama: 'Supervisi Akademik & Observasi Pembelajaran di Kelas', kategori: 'Rutin', tujuan: 'Meningkatkan kualitas proses pembelajaran interaktif dan umpan balik bagi guru', sasaran: 'Seluruh Guru Kelas VII–IX', waktu: 'Pertengahan Semester Ganjil & Genap', pj: 'Kepala Sekolah & Tim Supervisi', bulan: ['Sep', 'Okt', 'Mar', 'Apr'] },
+                { nama: 'Pelaksanaan Asesmen Sumatif Tengah & Akhir Semester', kategori: 'Rutin', tujuan: 'Mengukur ketercapaian tujuan pembelajaran peserta didik secara objektif dan akuntabel', sasaran: 'Peserta Didik Kelas VII, VIII, IX', waktu: 'Oktober, Desember, Maret, Juni', pj: 'Panitia Asesmen Sekolah', bulan: ['Okt', 'Des', 'Mar', 'Jun'] },
+                { nama: 'Pemantapan & Simulasi TKA (Tes Kemampuan Akademik) Kelas IX', kategori: 'Pengembangan', tujuan: 'Mempersiapkan kesiapan mental, literasi, dan numerasi siswa kelas IX menghadapi TKA', sasaran: 'Peserta Didik Kelas IX', waktu: 'Januari – April', pj: 'Tim Sukses TKA Kelas IX', bulan: ['Jan', 'Feb', 'Mar', 'Apr'] },
+                { nama: 'Pelaksanaan Projek Penguatan Profil Pelajar Pancasila (P5)', kategori: 'Pengembangan', tujuan: 'Menumbuhkan karakter gotong royong, bernalar kritis, dan kreativitas siswa SMP', sasaran: 'Peserta Didik Kelas VII, VIII, IX', waktu: 'Sistem Blok Tiap Semester', pj: 'Koordinator P5 & Fasilitator', bulan: ['Ags', 'Nov', 'Feb', 'Mei'] },
+                { nama: 'Program Klinik Belajar (Remedial & Pengayaan Terstruktur)', kategori: 'Rutin', tujuan: 'Menuntaskan capaian belajar siswa yang belum memenuhi KKTP serta memfasilitasi siswa berbakat', sasaran: 'Peserta Didik Kelas VII–IX', waktu: 'Setiap Akhir Lingkup Materi', pj: 'Guru Mata Pelajaran', bulan: ['Sep', 'Nov', 'Feb', 'Mei'] },
+                { nama: 'Rapat Pleno Kenaikan Kelas & Kelulusan Peserta Didik', kategori: 'Rutin', tujuan: 'Menetapkan keputusan kenaikan kelas VII–VIII dan kelulusan kelas IX secara objektif', sasaran: 'Dewan Guru & Wali Kelas', waktu: 'Akhir Semester Genap', pj: 'Wakasek Kurikulum', bulan: ['Mei', 'Jun'] },
+                { nama: 'Pengolahan & Penerbitan Rapor Pendidikan (e-Rapor SMP)', kategori: 'Rutin', tujuan: 'Menyajikan laporan hasil belajar siswa tepat waktu dan terintegrasi Dapodik', sasaran: 'Guru Mapel, Wali Kelas & Orang Tua', waktu: 'Akhir Semester Ganjil & Genap', pj: 'Operator e-Rapor & Kurikulum', bulan: ['Des', 'Jun'] },
+                { nama: 'Komunitas Belajar (Kombel) Guru Berbagi Praktik Baik', kategori: 'Pengembangan', tujuan: 'Meningkatkan kompetensi pedagogik dan pemanfaatan teknologi pembelajaran antar guru', sasaran: 'Seluruh Guru SMP', waktu: 'Setiap Bulan', pj: 'Pengurus Kombel Sekolah', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Jan', 'Feb', 'Mar', 'Apr'] }
+            ],
+            kesiswaan: [
+                { nama: 'Masa Pengenalan Lingkungan Sekolah (MPLS) Ramah Anak', kategori: 'Rutin', tujuan: 'Mengenalkan budaya positif sekolah, tata tertib, dan pencegahan perundungan bagi siswa baru', sasaran: 'Peserta Didik Baru Kelas VII', waktu: 'Minggu Pertama Tahun Pelajaran', pj: 'Wakasek Kesiswaan & OSIS', bulan: ['Jul'] },
+                { nama: 'Latihan Dasar Kepemimpinan Siswa (LDKS) & Reorganisasi OSIS/MPK', kategori: 'Rutin', tujuan: 'Membentuk pengurus OSIS/MPK yang berintegritas, disiplin, dan mampu berorganisasi', sasaran: 'Pengurus OSIS & MPK Terpilih', waktu: 'Agustus – September', pj: 'Pembina OSIS', bulan: ['Ags', 'Sep'] },
+                { nama: 'Pembinaan Ekstrakurikuler Wajib Pramuka & Pilihan Bakat Minat', kategori: 'Rutin', tujuan: 'Mengembangkan potensi non-akademik, kemandirian, dan karakter siswa SMP', sasaran: 'Peserta Didik Kelas VII–IX', waktu: 'Setiap Pekan (Jumat/Sabtu)', pj: 'Koordinator Ekstrakurikuler', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Jan', 'Feb', 'Mar', 'Apr'] },
+                { nama: 'Pembinaan & Seleksi Lomba OSN, O2SN, dan FLS2N Jenjang SMP', kategori: 'Pengembangan', tujuan: 'Meraih prestasi akademik, olahraga, dan seni tingkat kabupaten hingga nasional', sasaran: 'Siswa Berbakat Kelas VII & VIII', waktu: 'Januari – Mei', pj: 'Tim Pembina Prestasi Siswa', bulan: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei'] },
+                { nama: 'Gerakan Sekolah Sehat, Bebas Perundungan & Anti Narkoba', kategori: 'Pengembangan', tujuan: 'Menciptakan lingkungan SMP yang aman, sehat jasmani rohani, dan ramah anak', sasaran: 'Seluruh Peserta Didik', waktu: 'Triwulanan & Pembiasaan Pagi', pj: 'Tim TPPK & UKS Sekolah', bulan: ['Ags', 'Okt', 'Jan', 'Apr'] },
+                { nama: 'Upacara Bendera & Peringatan Hari Besar Nasional/Keagamaan', kategori: 'Rutin', tujuan: 'Menanamkan jiwa nasionalisme, toleransi, dan akhlak mulia bagi remaja SMP', sasaran: 'Seluruh Warga Sekolah', waktu: 'Setiap Senin & Hari Besar', pj: 'Wakasek Kesiswaan & OSIS', bulan: ['Jul', 'Ags', 'Okt', 'Nov', 'Mar', 'Mei'] },
+                { nama: 'Pekan Olahraga dan Seni Antar Kelas (Class Meeting)', kategori: 'Insidental', tujuan: 'Menyalurkan sportivitas, kreativitas, dan kekompakan antar kelas pasca asesmen sumatif', sasaran: 'Seluruh Kelas VII–IX', waktu: 'Akhir Semester Ganjil & Genap', pj: 'Pengurus OSIS & Guru PJOK', bulan: ['Des', 'Jun'] },
+                { nama: 'Pelepasan & Wisuda Purnawiyata Peserta Didik Kelas IX', kategori: 'Insidental', tujuan: 'Memberikan apresiasi kelulusan siswa kelas IX secara tertib dan bermakna', sasaran: 'Peserta Didik Kelas IX & Orang Tua', waktu: 'Juni', pj: 'Panitia Purnawiyata', bulan: ['Jun'] }
+            ],
+            humas: [
+                { nama: 'Rapat Pleno Komite Sekolah & Sosialisasi Program Tahunan', kategori: 'Rutin', tujuan: 'Membangun sinergi dan transparansi program sekolah bersama orang tua wali murid', sasaran: 'Pengurus Komite & Orang Tua Siswa', waktu: 'Awal Tahun Pelajaran', pj: 'Wakasek Humas', bulan: ['Jul', 'Ags'] },
+                { nama: 'Pengelolaan Website Resmi & Media Sosial Informasi Sekolah', kategori: 'Pengembangan', tujuan: 'Mempublikasikan kegiatan, prestasi, dan layanan informasi SMP secara cepat dan akurat', sasaran: 'Masyarakat & Warga Sekolah', waktu: 'Berkala Sepanjang Tahun', pj: 'Tim Publikasi & IT Sekolah', bulan: ['Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'] },
+                { nama: 'Koordinasi Sistem Penerimaan Murid Baru (SPMB / PPDB)', kategori: 'Rutin', tujuan: 'Menjaring calon peserta didik baru lulusan SD/MI secara objektif, transparan, dan akuntabel', sasaran: 'Siswa Kelas VI SD/MI Sekitar', waktu: 'April – Juli', pj: 'Panitia SPMB Sekolah', bulan: ['Apr', 'Mei', 'Jun', 'Jul'] },
+                { nama: 'Kemitraan Lintas Sektoral (Puskesmas, Polsek, Koramil, BNN)', kategori: 'Rutin', tujuan: 'Mendukung pembinaan kesehatan remaja, ketertiban lalu lintas, dan keamanan lingkungan sekolah', sasaran: 'Instansi Mitra & Peserta Didik', waktu: 'Setiap Semester', pj: 'Wakasek Humas', bulan: ['Ags', 'Nov', 'Feb', 'Mei'] },
+                { nama: 'Survei Kepuasan Layanan Pendidikan & Kotak Aspirasi Wali Murid', kategori: 'Pengembangan', tujuan: 'Memperoleh umpan balik konstruktif untuk peningkatan mutu pelayanan sekolah', sasaran: 'Orang Tua/Wali & Masyarakat', waktu: 'Akhir Semester Ganjil & Genap', pj: 'Tim Humas & Penjaminan Mutu', bulan: ['Des', 'Jun'] },
+                { nama: 'Bakti Sosial & Peduli Lingkungan Masyarakat Sekitar Sekolah', kategori: 'Insidental', tujuan: 'Menumbuhkan empati sosial peserta didik dan mempererat hubungan baik dengan warga sekitar', sasaran: 'Masyarakat Lingkungan Sekolah', waktu: 'Bulan Ramadan / Hari Besar', pj: 'Humas & OSIS', bulan: ['Okt', 'Mar', 'Apr'] },
+                { nama: 'Temu Alumni & Jejaring Karier Inspiratif Bagi Siswa SMP', kategori: 'Pengembangan', tujuan: 'Menghadirkan figur teladan alumni untuk memotivasi cita-cita pendidikan siswa SMP', sasaran: 'Alumni & Siswa Kelas VIII–IX', waktu: 'Semester Genap', pj: 'Wakasek Humas', bulan: ['Feb', 'Mei'] }
+            ],
+            lab_ipa: [
+                { nama: 'Inventarisasi, Penataan & Kalibrasi Alat Bahan Laboratorium IPA', kategori: 'Rutin', tujuan: 'Memastikan seluruh alat peraga Fisika, Kimia, dan Biologi terdata rapi dan layak pakai', sasaran: 'Sarana Prasarana Lab IPA', waktu: 'Awal Semester Ganjil & Genap', pj: 'Kepala Lab IPA & Laboran', bulan: ['Jul', 'Jan'] },
+                { nama: 'Penyusunan Jadwal & Tata Tertib K3 Praktikum IPA Fase D', kategori: 'Rutin', tujuan: 'Mencegah bentrok jadwal antar kelas serta menjamin keselamatan kerja selama praktikum', sasaran: 'Guru IPA & Siswa Kelas VII–IX', waktu: 'Awal Semester', pj: 'Kepala Lab IPA', bulan: ['Jul', 'Jan'] },
+                { nama: 'Pelaksanaan Praktikum IPA Terpadu Berbasis Inkuiri', kategori: 'Rutin', tujuan: 'Meningkatkan keterampilan proses sains dan pemahaman konsep melalui eksperimen langsung', sasaran: 'Peserta Didik Kelas VII, VIII, IX', waktu: 'Sesuai Jadwal KD/TP IPA', pj: 'Guru Mata Pelajaran IPA', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Feb', 'Mar', 'Apr', 'Mei'] },
+                { nama: 'Perawatan Berkala Mikroskop, Kit IPA & Pengelolaan Limbah Bahan', kategori: 'Rutin', tujuan: 'Menjaga keawetan instrumen optik serta memastikan keamanan penyimpanan bahan kimia', sasaran: 'Peralatan & Ruang Lab IPA', waktu: 'Setiap Akhir Bulan', pj: 'Laboran IPA', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'] },
+                { nama: 'Pendampingan Riset Sederhana & Persiapan OSN IPA SMP', kategori: 'Pengembangan', tujuan: 'Melatih kemampuan analisis eksperimen siswa untuk kompetisi sains tingkat kabupaten', sasaran: 'Kelompok Ilmiah Remaja (KIR)', waktu: 'Januari – April', pj: 'Kepala Lab IPA & Pembina OSN', bulan: ['Jan', 'Feb', 'Mar', 'Apr'] },
+                { nama: 'Pengadaan & Pembaruan Bahan Habis Pakai Praktikum', kategori: 'Rutin', tujuan: 'Menjamin ketersediaan bahan praktikum semester berjalan tepat waktu', sasaran: 'Kebutuhan Praktikum IPA', waktu: 'Awal Semester', pj: 'Kepala Lab IPA', bulan: ['Jul', 'Jan'] }
+            ],
+            lab_tik: [
+                { nama: 'Pemeliharaan Perangkat Komputer, Jaringan LAN & Wi-Fi Sekolah', kategori: 'Rutin', tujuan: 'Menjaga performa seluruh unit PC/laptop dan kestabilan koneksi internet pembelajaran', sasaran: 'Seluruh PC Lab TIK & Jaringan', waktu: 'Setiap Bulan', pj: 'Kepala Lab TIK & Teknisi', bulan: ['Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'] },
+                { nama: 'Penyiapan Infrastruktur & Simulasi TKA (Tes Kemampuan Akademik) Kelas IX', kategori: 'Pengembangan', tujuan: 'Memastikan 100% klien komputer, server lokal, dan jaringan siap untuk pelaksanaan TKA kelas IX', sasaran: 'Peserta Didik Kelas IX', waktu: 'Januari – April', pj: 'Kepala Lab TIK & Proktor TKA', bulan: ['Jan', 'Feb', 'Mar', 'Apr'] },
+                { nama: 'Dukungan Praktik Mata Pelajaran Informatika & Koding Dasar', kategori: 'Rutin', tujuan: 'Memfasilitasi praktik literasi digital, algoritma dasar, dan aplikasi perkantoran siswa SMP', sasaran: 'Peserta Didik Kelas VII–IX', waktu: 'Sesuai Jadwal Pelajaran', pj: 'Guru Informatika & Lab TIK', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei'] },
+                { nama: 'Pelatihan Pemanfaatan AI & Media Pembelajaran Digital Bagi Guru', kategori: 'Pengembangan', tujuan: 'Meningkatkan kecakapan guru dalam membuat kuis interaktif dan bahan ajar digital', sasaran: 'Seluruh Guru SMP', waktu: 'Semester Ganjil & Genap', pj: 'Kepala Lab TIK', bulan: ['Sep', 'Feb'] },
+                { nama: 'Audit Keamanan Siber, Pembaruan Antivirus & Backup Data Sekolah', kategori: 'Rutin', tujuan: 'Melindungi perangkat sekolah dari malware serta mengamankan arsip digital penting', sasaran: 'Sistem Komputer Lab & Tata Usaha', waktu: 'Triwulanan', pj: 'Kepala Lab TIK', bulan: ['Sep', 'Des', 'Mar', 'Jun'] },
+                { nama: 'Dukungan Teknis Asesmen Berbasis Komputer (CBT) Sekolah', kategori: 'Rutin', tujuan: 'Menjamin kelancaran pelaksanaan asesmen sumatif berbasis digital tanpa kendala teknis', sasaran: 'Peserta Didik Kelas VII–IX', waktu: 'Oktober, Desember, Maret, Juni', pj: 'Tim IT & Proktor Sekolah', bulan: ['Okt', 'Des', 'Mar', 'Jun'] }
+            ],
+            perpustakaan: [
+                { nama: 'Distribusi & Pengembalian Buku Teks Pelajaran Utama Fase D', kategori: 'Rutin', tujuan: 'Memastikan seluruh peserta didik menerima paket buku pelajaran lengkap di awal tahun ajaran', sasaran: 'Peserta Didik Kelas VII–IX', waktu: 'Juli & Juni', pj: 'Kepala Perpustakaan & Pustakawan', bulan: ['Jul', 'Jun'] },
+                { nama: 'Gerakan Literasi Sekolah (GLS) 15 Menit Membaca & Pojok Baca Kelas', kategori: 'Pengembangan', tujuan: 'Meningkatkan minat baca dan kemampuan memahami teks bacaan remaja SMP', sasaran: 'Seluruh Peserta Didik & Wali Kelas', waktu: 'Setiap Pekan', pj: 'Tim Literasi & Perpustakaan', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei'] },
+                { nama: 'Katalogisasi & Digitalisasi Layanan Sirkulasi Perpustakaan (SLiMS)', kategori: 'Pengembangan', tujuan: 'Mempermudah pencarian koleksi buku dan pencatatan peminjaman secara terkomputerisasi', sasaran: 'Koleksi Buku & Pemustaka', waktu: 'Semester Ganjil', pj: 'Kepala Perpustakaan', bulan: ['Ags', 'Sep', 'Okt'] },
+                { nama: 'Pemilihan Duta Literasi Sekolah & Lomba Resensi Buku', kategori: 'Insidental', tujuan: 'Memberikan penghargaan kepada pengunjung teraktif dan menumbuhkan budaya menulis ulasan buku', sasaran: 'Peserta Didik Kelas VII–IX', waktu: 'Bulan Bahasa (Oktober) & Mei', pj: 'Kepala Perpustakaan & Guru B. Indo', bulan: ['Okt', 'Mei'] },
+                { nama: 'Penyiangan (Weeding) & Perawatan Koleksi Buku Rusak', kategori: 'Rutin', tujuan: 'Menjaga kelayakan fisik buku bacaan dan memperbarui koleksi yang sudah usang', sasaran: 'Koleksi Perpustakaan', waktu: 'Akhir Semester Ganjil & Genap', pj: 'Staf Perpustakaan', bulan: ['Des', 'Jun'] },
+                { nama: 'Pengadaan Koleksi Buku Fiksi Edukatif & Referensi Pengayaan', kategori: 'Pengembangan', tujuan: 'Menambah variasi bacaan bermutu sesuai minat perkembangan usia remaja SMP', sasaran: 'Perpustakaan Sekolah', waktu: 'Semester Ganjil & Genap', pj: 'Kepala Perpustakaan', bulan: ['Sep', 'Mar'] }
+            ],
+            wali_kelas: [
+                { nama: 'Pembentukan Struktur Organisasi Kelas & Kesepakatan Keyakinan Kelas', kategori: 'Rutin', tujuan: 'Membangun budaya disiplin positif, tanggung jawab, dan suasana belajar kondusif di kelas', sasaran: 'Peserta Didik Kelas Binaan', waktu: 'Minggu Pertama Tahun Pelajaran', pj: 'Wali Kelas VII, VIII, IX', bulan: ['Jul'] },
+                { nama: 'Pemantauan Presensi Harian & Rekapitulasi Kehadiran Bulanan', kategori: 'Rutin', tujuan: 'Menekan angka ketidakhadiran tanpa keterangan dan menindaklanjuti siswa yang sering absen', sasaran: 'Peserta Didik Kelas Binaan', waktu: 'Setiap Hari & Akhir Bulan', pj: 'Wali Kelas', bulan: ['Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'] },
+                { nama: 'Layanan Konseling Awal & Kunjungan Rumah (Home Visit)', kategori: 'Insidental', tujuan: 'Menangani permasalahan belajar atau kehadiran siswa melalui komunikasi empatik bersama orang tua', sasaran: 'Siswa Memerlukan Pendampingan Khusus', waktu: 'Sesuai Kebutuhan', pj: 'Wali Kelas & Guru BK', bulan: ['Sep', 'Nov', 'Feb', 'Apr'] },
+                { nama: 'Pembinaan Kebersihan, Keindahan & Pojok Literasi Ruang Kelas', kategori: 'Rutin', tujuan: 'Menciptakan ruang kelas yang bersih, sehat, rapi, dan mendukung literasi harian siswa', sasaran: 'Seluruh Anggota Kelas', waktu: 'Setiap Pekan', pj: 'Wali Kelas & Seksi Kebersihan', bulan: ['Ags', 'Sep', 'Okt', 'Nov', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei'] },
+                { nama: 'Verifikasi Nilai, Pengisian Catatan Perkembangan & Pembagian Rapor', kategori: 'Rutin', tujuan: 'Menyampaikan perkembangan akademik dan karakter siswa secara komprehensif kepada orang tua', sasaran: 'Peserta Didik & Orang Tua/Wali', waktu: 'Akhir Semester Ganjil & Genap', pj: 'Wali Kelas', bulan: ['Des', 'Jun'] },
+                { nama: 'Pendampingan Kesiapan Ujian & TKA Khusus Wali Kelas IX', kategori: 'Pengembangan', tujuan: 'Memotivasi siswa kelas IX menjaga kedisiplinan belajar dan kesiapan mengikuti TKA', sasaran: 'Peserta Didik Kelas IX', waktu: 'Januari – Mei', pj: 'Wali Kelas IX', bulan: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei'] }
+            ]
+        };
+
+        // SVG Default Logo Pemkab & Logo Sekolah (Bisa langsung diganti dengan file gambar lewat upload di Sidebar)
+        const DEFAULT_LOGO_PEMKAB = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><path d="M12 15 L50 5 L88 15 L88 68 C88 94 50 114 50 114 C50 114 12 94 12 68 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="4"/><path d="M20 22 L50 13 L80 22 L80 65 C80 86 50 103 50 103 C50 103 20 86 20 65 Z" fill="#ffffff"/><polygon points="50,23 53,32 62,32 55,38 57,47 50,41 43,47 45,38 38,32 47,32" fill="#f59e0b"/><path d="M26 76 Q50 52 74 76 L74 82 Q50 62 26 82 Z" fill="#15803d"/><rect x="32" y="84" width="36" height="8" rx="3" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/></svg>`);
+
+        const DEFAULT_LOGO_SEKOLAH = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 115"><polygon points="55,6 102,42 84,104 26,104 8,42" fill="#2563eb" stroke="#0f172a" stroke-width="4"/><polygon points="55,15 92,45 77,95 33,95 18,45" fill="#38bdf8"/><circle cx="55" cy="46" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><path d="M35 66 L55 73 L75 66 L75 82 L55 89 L35 82 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><rect x="30" y="92" width="50" height="10" rx="2" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/></svg>`);
+
+        // State Aplikasi
+        let activeBidangId = 'kurikulum';
+        let activePeriode = 'Tahunan'; // 'Tahunan' | 'Semester Ganjil' | 'Semester Genap'
+        let programData = {};
+        let sekolahConfig = {
+            instansi: 'PEMERINTAH KABUPATEN SITUBONDO',
+            namaSekolah: 'SMP NEGERI 3 BESUKI',
+            tahun: '2026/2027',
+            alamat: 'Jalan Gunung Ringgit Besuki, Situbondo, Jawa Timur 68356,',
+            website: 'www.smpn3besuki.sch.id',
+            email: 'admin@smpn3besuki.sch.id',
+            logoPemkab: '',
+            logoSekolah: '',
+            kepsek: 'Drs. H. Ahmad Fauzi, M.Pd.',
+            nipKepsek: 'NIP. 19700515 199512 1 002',
+            tempatTgl: 'Besuki, Juli 2026',
+            pjBidang: {}
+        };
+
+        // =========================================================================
+        // 2. INISIALISASI & PENYIMPANAN LOKAL (LOCALSTORAGE)
+        // =========================================================================
+        function initApp() {
+            if (localStorage.getItem('simprok_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+
+            const savedConfig = localStorage.getItem('simprok_config_smp');
+            if (savedConfig) {
+                try {
+                    sekolahConfig = { ...sekolahConfig, ...JSON.parse(savedConfig) };
+                } catch (e) {}
+            }
+
+            const savedData = localStorage.getItem('simprok_data_smp_v2');
+            if (savedData) {
+                try {
+                    programData = JSON.parse(savedData);
+                } catch (e) {
+                    programData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+            } else {
+                programData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                saveData();
+            }
+
+            populateSidebarInputs();
+            renderBulanCheckboxes();
+            setPeriode('Tahunan', false);
+            renderSidebar();
+            selectBidang(activeBidangId);
+        }
+
+        function saveData() {
+            localStorage.setItem('simprok_data_smp_v2', JSON.stringify(programData));
+            updateGlobalStats();
+        }
+
+        function saveConfig() {
+            try {
+                localStorage.setItem('simprok_config_smp', JSON.stringify(sekolahConfig));
+            } catch (e) {
+                showToast('Ukuran gambar logo terlalu besar untuk penyimpanan lokal, gunakan file gambar lebih kecil.', 'error');
+            }
+        }
+
+        // Mengisi input di Sidebar dari state sekolahConfig
+        function populateSidebarInputs() {
+            document.getElementById('sb-instansi').value = sekolahConfig.instansi || '';
+            document.getElementById('sb-nama-sekolah').value = sekolahConfig.namaSekolah || '';
+            document.getElementById('sb-alamat').value = sekolahConfig.alamat || '';
+            document.getElementById('sb-website').value = sekolahConfig.website || '';
+            document.getElementById('sb-email').value = sekolahConfig.email || '';
+            document.getElementById('sb-tahun').value = sekolahConfig.tahun || '';
+
+            const pemkabSrc = sekolahConfig.logoPemkab || DEFAULT_LOGO_PEMKAB;
+            const sekolahSrc = sekolahConfig.logoSekolah || DEFAULT_LOGO_SEKOLAH;
+
+            document.getElementById('sidebar-preview-pemkab').src = pemkabSrc;
+            document.getElementById('sidebar-preview-sekolah').src = sekolahSrc;
+            document.getElementById('doc-logo-pemkab').src = pemkabSrc;
+            document.getElementById('doc-logo-sekolah').src = sekolahSrc;
+        }
+
+        // Sinkronisasi real-time saat pengguna mengetik identitas di Sidebar
+        function syncSidebarIdentity() {
+            sekolahConfig.instansi = document.getElementById('sb-instansi').value;
+            sekolahConfig.namaSekolah = document.getElementById('sb-nama-sekolah').value;
+            sekolahConfig.alamat = document.getElementById('sb-alamat').value;
+            sekolahConfig.website = document.getElementById('sb-website').value;
+            sekolahConfig.email = document.getElementById('sb-email').value;
+            sekolahConfig.tahun = document.getElementById('sb-tahun').value;
+
+            saveConfig();
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            if (bidang) updateDocumentHeader(bidang);
+        }
+
+        // Upload & Kompresi Logo Pemkab / Logo Sekolah dari Sidebar
+        function handleLogoUpload(event, jenis) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Perkecil dimensi maksimal 240px agar hemat ruang penyimpanan & tajam saat dicetak
+                    const maxDim = 240;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/png');
+
+                    if (jenis === 'pemkab') {
+                        sekolahConfig.logoPemkab = dataUrl;
+                        document.getElementById('sidebar-preview-pemkab').src = dataUrl;
+                        document.getElementById('doc-logo-pemkab').src = dataUrl;
+                        showToast('Logo Pemkab berhasil diperbarui.', 'success');
+                    } else {
+                        sekolahConfig.logoSekolah = dataUrl;
+                        document.getElementById('sidebar-preview-sekolah').src = dataUrl;
+                        document.getElementById('doc-logo-sekolah').src = dataUrl;
+                        showToast('Logo Sekolah berhasil diperbarui.', 'success');
+                    }
+                    saveConfig();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Kembalikan Logo Pemkab / Logo Sekolah ke default
+        function resetLogo(jenis) {
+            if (jenis === 'pemkab') {
+                sekolahConfig.logoPemkab = '';
+                document.getElementById('sidebar-preview-pemkab').src = DEFAULT_LOGO_PEMKAB;
+                document.getElementById('doc-logo-pemkab').src = DEFAULT_LOGO_PEMKAB;
+                showToast('Logo Pemkab dikembalikan ke default.', 'info');
+            } else {
+                sekolahConfig.logoSekolah = '';
+                document.getElementById('sidebar-preview-sekolah').src = DEFAULT_LOGO_SEKOLAH;
+                document.getElementById('doc-logo-sekolah').src = DEFAULT_LOGO_SEKOLAH;
+                showToast('Logo Sekolah dikembalikan ke default.', 'info');
+            }
+            saveConfig();
+        }
+
+        // Toggle Tema Gelap/Terang
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('simprok_theme', isDark ? 'dark' : 'light');
+        });
+        // Toggle Tampilkan / Sembunyikan Sidebar saat tombol garis tiga (≡) diklik
+        function toggleSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const toggleBtn = document.getElementById('btn-toggle-sidebar');
+            if (!sidebar) return;
+
+            const isHidden = sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex', !isHidden);
+            if (toggleBtn) {
+                toggleBtn.title = isHidden ? 'Tampilkan Menu Sidebar' : 'Sembunyikan Menu Sidebar';
+                toggleBtn.classList.toggle('bg-blue-100', isHidden);
+                toggleBtn.classList.toggle('text-blue-700', isHidden);
+                toggleBtn.classList.toggle('dark:bg-blue-900/50', isHidden);
+                toggleBtn.classList.toggle('dark:text-blue-300', isHidden);
+            }
+        }
+
+        // =========================================================================
+        // 3. NAVIGASI BIDANG, STATISTIK & PENGATURAN PERIODE
+        // =========================================================================
+        function updateGlobalStats() {
+            const allList = Object.values(programData).flat();
+            const activeList = programData[activeBidangId] || [];
+            const visibleMonths = getVisibleMonths();
+            const visibleMonthKeys = visibleMonths.map(m => m.key);
+
+            const filteredActive = activeList.filter(item => {
+                if (activePeriode === 'Tahunan') return true;
+                const itemBulan = Array.isArray(item.bulan) ? item.bulan : [];
+                return item.periode === activePeriode || item.periode === 'Tahunan' || itemBulan.some(b => visibleMonthKeys.includes(b));
+            });
+
+            const totalBidang = filteredActive.length;
+            const terlaksanaCount = filteredActive.filter(item => item.status === 'Terlaksana').length;
+            const persen = totalBidang > 0 ? Math.round((terlaksanaCount / totalBidang) * 100) : 0;
+
+            const elTotal = document.getElementById('stat-total-program');
+            const elPeriode = document.getElementById('stat-periode-aktif');
+            const elTerlaksana = document.getElementById('stat-terlaksana');
+            const elSemua = document.getElementById('stat-semua-bidang');
+
+            if (elTotal) elTotal.textContent = totalBidang;
+            if (elPeriode) elPeriode.textContent = activePeriode;
+            if (elTerlaksana) elTerlaksana.textContent = `${persen}%`;
+            if (elSemua) elSemua.textContent = `${allList.length} Program`;
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('bidang-nav');
+            if (!nav) return;
+            nav.innerHTML = '';
+
+            BIDANG_LIST.forEach(b => {
+                const count = (programData[b.id] || []).length;
+                const isActive = b.id === activeBidangId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectBidang(b.id);
+                btn.className = `w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-medium transition cursor-pointer ${
+                    isActive
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'
+                }`;
+                btn.innerHTML = `
+                    <span class="flex items-center gap-2.5 truncate">
+                        <i class="fa-solid ${b.icon} w-4 text-center ${isActive ? 'text-white' : 'text-blue-600 dark:text-blue-400'}"></i>
+                        <span class="truncate">${escapeHTML(b.short)}</span>
+                    </span>
+                    <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        isActive
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    }">${count}</span>
+                `;
+                nav.appendChild(btn);
+            });
+        }
+
+        function selectBidang(bidangId) {
+            activeBidangId = bidangId;
+            const bidang = BIDANG_LIST.find(b => b.id === bidangId);
+            if (!bidang) return;
+
+            document.getElementById('header-icon').innerHTML = `<i class="fa-solid ${bidang.icon}"></i>`;
+            document.getElementById('header-title').textContent = bidang.nama;
+            document.getElementById('header-subtitle').textContent = bidang.deskripsi;
+
+            updateDocumentHeader(bidang);
+            renderSidebar();
+            renderTable();
+            updateGlobalStats();
+        }
+
+        function updateDocumentHeader(bidang) {
+            document.getElementById('doc-instansi').textContent = sekolahConfig.instansi || 'PEMERINTAH KABUPATEN';
+            document.getElementById('doc-nama-sekolah').textContent = sekolahConfig.namaSekolah || 'SMP NEGERI';
+            document.getElementById('doc-alamat-sekolah').textContent = sekolahConfig.alamat || '';
+            document.getElementById('doc-website-sekolah').textContent = sekolahConfig.website || '';
+            document.getElementById('doc-email-sekolah').textContent = sekolahConfig.email || '';
+
+            const labelPeriode = activePeriode === 'Tahunan' ? 'TAHUNAN' : activePeriode.toUpperCase();
+            document.getElementById('doc-judul-program').textContent = `PROGRAM KERJA ${labelPeriode} ${bidang.nama.toUpperCase()}`;
+            document.getElementById('doc-tahun-pelajaran').textContent = `Tahun Pelajaran ${sekolahConfig.tahun}`;
+
+            document.getElementById('doc-nama-kepsek').textContent = sekolahConfig.kepsek;
+            document.getElementById('doc-nip-kepsek').textContent = sekolahConfig.nipKepsek;
+            document.getElementById('doc-tempat-tanggal').textContent = sekolahConfig.tempatTgl;
+            document.getElementById('doc-jabatan-pj').textContent = bidang.jabatan;
+
+            const customPJ = sekolahConfig.pjBidang?.[bidang.id];
+            document.getElementById('doc-nama-pj').textContent = customPJ?.nama || bidang.defaultPJ;
+            document.getElementById('doc-nip-pj').textContent = customPJ?.nip || bidang.defaultNIP;
+        }
+
+        function setPeriode(periode, shouldRender = true) {
+            activePeriode = periode;
+            document.querySelectorAll('.periode-btn').forEach(btn => {
+                const isSelected = btn.id === `btn-periode-${periode}`;
+                btn.className = `periode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    isSelected
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                }`;
+            });
+
+            const labelMatriks = document.getElementById('matriks-periode-label');
+            if (labelMatriks) labelMatriks.textContent = periode;
+
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            if (bidang) updateDocumentHeader(bidang);
+            if (shouldRender) {
+                renderTable();
+                updateGlobalStats();
+            }
+        }
+
+        function getVisibleMonths() {
+            if (activePeriode === 'Semester Ganjil') {
+                return BULAN_LIST.filter(m => m.sem === 'Semester Ganjil');
+            }
+            if (activePeriode === 'Semester Genap') {
+                return BULAN_LIST.filter(m => m.sem === 'Semester Genap');
+            }
+            return BULAN_LIST;
+        }
+
+        // =========================================================================
+        // 4. RENDER TABEL PROGRAM & MATRIKS JADWAL PELAKSANAAN
+        // =========================================================================
+        function renderTable() {
+            const tbody = document.getElementById('program-table-body');
+            if (!tbody) return;
+
+            const keyword = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+            const filterKat = document.getElementById('filter-kategori')?.value || 'ALL';
+            const filterStat = document.getElementById('filter-status')?.value || 'ALL';
+
+            const visibleMonths = getVisibleMonths();
+            const visibleMonthKeys = visibleMonths.map(m => m.key);
+            const rawList = programData[activeBidangId] || [];
+
+            const filteredList = rawList.filter(item => {
+                const itemBulan = Array.isArray(item.bulan) ? item.bulan : [];
+                const matchPeriode = activePeriode === 'Tahunan' ||
+                    item.periode === activePeriode ||
+                    item.periode === 'Tahunan' ||
+                    itemBulan.some(b => visibleMonthKeys.includes(b));
+
+                const matchKat = filterKat === 'ALL' || item.kategori === filterKat;
+                const matchStat = filterStat === 'ALL' || item.status === filterStat;
+                const matchSearch = !keyword ||
+                    item.nama.toLowerCase().includes(keyword) ||
+                    item.tujuan.toLowerCase().includes(keyword) ||
+                    item.sasaran.toLowerCase().includes(keyword) ||
+                    item.pj.toLowerCase().includes(keyword);
+
+                return matchPeriode && matchKat && matchStat && matchSearch;
+            });
+
+            if (filteredList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-12 px-4 text-center text-slate-400 dark:text-slate-500">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <i class="fa-solid fa-folder-open text-3xl text-slate-300 dark:text-slate-600"></i>
+                                <p class="font-medium text-sm text-slate-600 dark:text-slate-400">Belum ada program kerja pada bidang & periode ini.</p>
+                                <p class="text-xs">Klik tombol <strong>Generate AI</strong> untuk menyusun otomatis atau <strong>Tambah Manual</strong>.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                renderMatriksTable([]);
+                updateGlobalStats();
+                return;
+            }
+
+            tbody.innerHTML = filteredList.map((item, idx) => {
+                const statusBadge = getStatusBadge(item.status);
+                const katBadge = getKategoriBadge(item.kategori);
+                return `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition">
+                        <td class="py-3 px-3 text-center font-medium text-slate-600 dark:text-slate-400 align-top">${idx + 1}</td>
+                        <td class="py-3 px-3.5 align-top">
+                            <div class="font-semibold text-slate-900 dark:text-white leading-snug">${escapeHTML(item.nama)}</div>
+                            <div class="mt-1 no-print">${katBadge}</div>
+                        </td>
+                        <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 align-top leading-relaxed">${escapeHTML(item.tujuan)}</td>
+                        <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 align-top">${escapeHTML(item.sasaran)}</td>
+                        <td class="py-3 px-3.5 align-top">
+                            <span class="inline-block text-[11px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/40 px-2 py-0.5 rounded mb-1 no-print">${escapeHTML(item.periode || 'Tahunan')}</span>
+                            <div class="text-slate-700 dark:text-slate-300 text-xs sm:text-sm">${escapeHTML(item.waktu)}</div>
+                        </td>
+                        <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 align-top">${escapeHTML(item.pj)}</td>
+                        <td class="py-3 px-3 text-center align-top no-print">
+                            <button type="button" onclick="cycleStatus('${item.id}')" class="cursor-pointer" title="Klik untuk mengubah status">
+                                ${statusBadge}
+                            </button>
+                        </td>
+                        <td class="py-3 px-3 text-center align-top no-print">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" onclick="openEditProgramModal('${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition cursor-pointer" title="Edit Program">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" onclick="confirmDeleteProgram('${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition cursor-pointer" title="Hapus Program">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderMatriksTable(filteredList);
+            updateGlobalStats();
+        }
+
+        function renderMatriksTable(filteredList) {
+            const thead = document.getElementById('matriks-table-head');
+            const tbody = document.getElementById('matriks-table-body');
+            if (!thead || !tbody) return;
+
+            const visibleMonths = getVisibleMonths();
+
+            thead.innerHTML = `
+                <tr class="bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 border-y border-slate-300 dark:border-slate-600">
+                    <th rowspan="2" class="py-2.5 px-2.5 font-semibold text-center align-middle w-10 border-r border-slate-300 dark:border-slate-600">No</th>
+                    <th rowspan="2" class="py-2.5 px-3 font-semibold text-center align-middle min-w-[210px] border-r border-slate-300 dark:border-slate-600">Nama Program / Kegiatan</th>
+                    <th colspan="${visibleMonths.length}" class="py-1.5 px-2 font-semibold text-center align-middle border-b border-slate-300 dark:border-slate-600">Bulan Pelaksanaan (${escapeHTML(activePeriode)})</th>
+                </tr>
+                <tr class="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-300 dark:border-slate-600">
+                    ${visibleMonths.map(m => `<th class="py-2 px-1.5 font-semibold text-center align-middle w-11 border-l border-slate-200 dark:border-slate-700">${m.key}</th>`).join('')}
+                </tr>
+            `;
+
+            if (filteredList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${visibleMonths.length + 2}" class="py-6 text-center text-xs text-slate-400">Matriks jadwal akan muncul otomatis setelah program kerja ditambahkan.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredList.map((item, idx) => {
+                const activeBln = Array.isArray(item.bulan) ? item.bulan : [];
+                return `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition">
+                        <td class="py-2.5 px-2.5 text-center font-medium text-slate-600 dark:text-slate-400 border-r border-slate-200 dark:border-slate-700">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200 border-r border-slate-200 dark:border-slate-700">${escapeHTML(item.nama)}</td>
+                        ${visibleMonths.map(m => {
+                            const checked = activeBln.includes(m.key);
+                            return `
+                                <td class="py-2 px-1 text-center border-l border-slate-200 dark:border-slate-700">
+                                    <button type="button" onclick="toggleMatriksBulan('${item.id}', '${m.key}')" class="w-6 h-6 rounded-md inline-flex items-center justify-center text-xs font-bold transition cursor-pointer ${
+                                        checked
+                                            ? 'bg-blue-600 text-white shadow-xs'
+                                            : 'border border-slate-300 dark:border-slate-600 text-transparent hover:border-blue-400'
+                                    }" title="${m.nama}: ${checked ? 'Terjadwal' : 'Klik untuk menjadwalkan'}">✓</button>
+                                </td>
+                            `;
+                        }).join('')}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleMatriksBulan(itemId, bulanKey) {
+            const list = programData[activeBidangId] || [];
+            const item = list.find(p => p.id === itemId);
+            if (!item) return;
+
+            if (!Array.isArray(item.bulan)) item.bulan = [];
+            if (item.bulan.includes(bulanKey)) {
+                item.bulan = item.bulan.filter(b => b !== bulanKey);
+            } else {
+                item.bulan.push(bulanKey);
+            }
+            saveData();
+            renderTable();
+        }
+
+        function cycleStatus(itemId) {
+            const order = ['Direncanakan', 'Berjalan', 'Terlaksana'];
+            const list = programData[activeBidangId] || [];
+            const item = list.find(p => p.id === itemId);
+            if (!item) return;
+
+            const nextIdx = (order.indexOf(item.status) + 1) % order.length;
+            item.status = order[nextIdx];
+            saveData();
+            renderTable();
+            showToast(`Status diubah menjadi "${item.status}".`, 'info');
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Terlaksana') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"><i class="fa-solid fa-check text-[10px]"></i> Terlaksana</span>`;
+            }
+            if (status === 'Berjalan') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"><i class="fa-solid fa-spinner text-[10px]"></i> Berjalan</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300"><i class="fa-regular fa-clock text-[10px]"></i> Direncanakan</span>`;
+        }
+
+        function getKategoriBadge(kategori) {
+            if (kategori === 'Pengembangan') {
+                return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Pengembangan</span>`;
+            }
+            if (kategori === 'Insidental') {
+                return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-orange-50 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">Insidental</span>`;
+            }
+            return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Program Rutin</span>`;
+        }
+
+        // =========================================================================
+        // 5. MODAL, CRUD MANUAL & INTEGRASI GEMINI AI
+        // =========================================================================
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+
+            if (modalId === 'modal-ai') {
+                const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+                document.getElementById('ai-bidang-display').value = bidang ? bidang.nama : '';
+                document.getElementById('ai-periode').value = activePeriode;
+            } else if (modalId === 'modal-sekolah') {
+                const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+                const customPJ = sekolahConfig.pjBidang?.[activeBidangId];
+                document.getElementById('set-instansi').value = sekolahConfig.instansi || '';
+                document.getElementById('set-nama-sekolah').value = sekolahConfig.namaSekolah || '';
+                document.getElementById('set-tahun').value = sekolahConfig.tahun || '';
+                document.getElementById('set-alamat').value = sekolahConfig.alamat || '';
+                document.getElementById('set-website').value = sekolahConfig.website || '';
+                document.getElementById('set-email').value = sekolahConfig.email || '';
+                document.getElementById('set-kepsek').value = sekolahConfig.kepsek || '';
+                document.getElementById('set-nip-kepsek').value = sekolahConfig.nipKepsek || '';
+                document.getElementById('set-pj-nama').value = customPJ?.nama || bidang?.defaultPJ || '';
+                document.getElementById('set-pj-nip').value = customPJ?.nip || bidang?.defaultNIP || '';
+                document.getElementById('set-tempat-tgl').value = sekolahConfig.tempatTgl || '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function renderBulanCheckboxes() {
+            const container = document.getElementById('prog-bulan-checkboxes');
+            if (!container) return;
+            container.innerHTML = BULAN_LIST.map(m => `
+                <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                    <input type="checkbox" name="prog-bulan" value="${m.key}" class="rounded text-blue-600">
+                    <span>${m.key}</span>
+                </label>
+            `).join('');
+        }
+
+        function openAddProgramModal() {
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            document.getElementById('modal-program-title').textContent = 'Tambah Program Kerja Baru';
+            document.getElementById('prog-id').value = '';
+            document.getElementById('prog-nama').value = '';
+            document.getElementById('prog-kategori').value = 'Rutin';
+            document.getElementById('prog-tujuan').value = '';
+            document.getElementById('prog-sasaran').value = '';
+            document.getElementById('prog-periode').value = activePeriode;
+            document.getElementById('prog-waktu').value = '';
+            document.getElementById('prog-pj').value = bidang ? bidang.short : '';
+            document.getElementById('prog-status').value = 'Direncanakan';
+            document.querySelectorAll('input[name="prog-bulan"]').forEach(cb => cb.checked = false);
+            openModal('modal-program');
+        }
+
+        function openEditProgramModal(itemId) {
+            const list = programData[activeBidangId] || [];
+            const item = list.find(p => p.id === itemId);
+            if (!item) return;
+
+            document.getElementById('modal-program-title').textContent = 'Edit Program Kerja';
+            document.getElementById('prog-id').value = item.id;
+            document.getElementById('prog-nama').value = item.nama;
+            document.getElementById('prog-kategori').value = item.kategori || 'Rutin';
+            document.getElementById('prog-tujuan').value = item.tujuan;
+            document.getElementById('prog-sasaran').value = item.sasaran;
+            document.getElementById('prog-periode').value = item.periode || 'Tahunan';
+            document.getElementById('prog-waktu').value = item.waktu;
+            document.getElementById('prog-pj').value = item.pj;
+            document.getElementById('prog-status').value = item.status || 'Direncanakan';
+
+            const activeBln = Array.isArray(item.bulan) ? item.bulan : [];
+            document.querySelectorAll('input[name="prog-bulan"]').forEach(cb => {
+                cb.checked = activeBln.includes(cb.value);
+            });
+
+            openModal('modal-program');
+        }
+
+        function handleSaveProgram(event) {
+            event.preventDefault();
+            const id = document.getElementById('prog-id').value;
+            const selectedBulan = Array.from(document.querySelectorAll('input[name="prog-bulan"]:checked')).map(cb => cb.value);
+
+            const newItem = {
+                id: id || 'prog_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                nama: document.getElementById('prog-nama').value.trim(),
+                kategori: document.getElementById('prog-kategori').value,
+                tujuan: document.getElementById('prog-tujuan').value.trim(),
+                sasaran: document.getElementById('prog-sasaran').value.trim(),
+                periode: document.getElementById('prog-periode').value,
+                waktu: document.getElementById('prog-waktu').value.trim(),
+                pj: document.getElementById('prog-pj').value.trim(),
+                status: document.getElementById('prog-status').value,
+                bulan: selectedBulan
+            };
+
+            if (!programData[activeBidangId]) programData[activeBidangId] = [];
+
+            if (id) {
+                const idx = programData[activeBidangId].findIndex(p => p.id === id);
+                if (idx !== -1) programData[activeBidangId][idx] = newItem;
+                showToast('Program kerja berhasil diperbarui.', 'success');
+            } else {
+                programData[activeBidangId].push(newItem);
+                showToast('Program kerja baru berhasil ditambahkan.', 'success');
+            }
+
+            saveData();
+            renderSidebar();
+            renderTable();
+            closeModal('modal-program');
+        }
+
+        function handleSaveSekolah(event) {
+            event.preventDefault();
+            sekolahConfig.instansi = document.getElementById('set-instansi').value.trim();
+            sekolahConfig.namaSekolah = document.getElementById('set-nama-sekolah').value.trim();
+            sekolahConfig.tahun = document.getElementById('set-tahun').value.trim();
+            sekolahConfig.alamat = document.getElementById('set-alamat').value.trim();
+            sekolahConfig.website = document.getElementById('set-website').value.trim();
+            sekolahConfig.email = document.getElementById('set-email').value.trim();
+            sekolahConfig.kepsek = document.getElementById('set-kepsek').value.trim();
+            sekolahConfig.nipKepsek = document.getElementById('set-nip-kepsek').value.trim();
+            sekolahConfig.tempatTgl = document.getElementById('set-tempat-tgl').value.trim();
+
+            if (!sekolahConfig.pjBidang) sekolahConfig.pjBidang = {};
+            sekolahConfig.pjBidang[activeBidangId] = {
+                nama: document.getElementById('set-pj-nama').value.trim(),
+                nip: document.getElementById('set-pj-nip').value.trim()
+            };
+
+            saveConfig();
+            populateSidebarInputs();
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            if (bidang) updateDocumentHeader(bidang);
+            closeModal('modal-sekolah');
+            showToast('Pengaturan kop & tanda tangan pengesahan disimpan.', 'success');
+        }
+
+        function confirmDeleteProgram(itemId) {
+            document.getElementById('confirm-title').textContent = 'Hapus Program Ini?';
+            document.getElementById('confirm-desc').textContent = 'Program kerja yang dipilih akan dihapus dari tabel dan matriks.';
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                programData[activeBidangId] = (programData[activeBidangId] || []).filter(p => p.id !== itemId);
+                saveData();
+                renderSidebar();
+                renderTable();
+                closeModal('modal-confirm');
+                showToast('Program kerja berhasil dihapus.', 'info');
+            };
+            openModal('modal-confirm');
+        }
+
+        function confirmClearBidang() {
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            document.getElementById('confirm-title').textContent = `Kosongkan ${bidang?.short || 'Bidang Ini'}?`;
+            document.getElementById('confirm-desc').textContent = 'Seluruh daftar program pada bidang ini akan dihapus.';
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                programData[activeBidangId] = [];
+                saveData();
+                renderSidebar();
+                renderTable();
+                closeModal('modal-confirm');
+                showToast('Tabel bidang berhasil dikosongkan.', 'info');
+            };
+            openModal('modal-confirm');
+        }
+
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.json();
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        // Generator Cerdas Bawaan (Berjalan 100% mandiri di Vercel maupun offline tanpa API Key)
+        function generateSmartBuiltInPrograms(bidangId, jumlah, periode, fokus, validMonthKeys, bidangNama) {
+            const bank = SMART_PROGRAM_BANK[bidangId] || SMART_PROGRAM_BANK.kurikulum;
+            const existingNames = new Set((programData[bidangId] || []).map(p => p.nama.toLowerCase()));
+
+            // Filter item yang sesuai dengan periode yang dipilih
+            let candidates = bank.map(item => {
+                const filteredBulan = item.bulan.filter(b => validMonthKeys.includes(b));
+                return {
+                    ...item,
+                    bulan: filteredBulan.length > 0 ? filteredBulan : [validMonthKeys[0]]
+                };
+            });
+
+            // Jika pengguna mengisi fokus/tema khusus, sisipkan program khusus yang relevan di urutan teratas
+            const customFocusedItems = [];
+            if (fokus) {
+                const fokusCap = fokus.charAt(0).toUpperCase() + fokus.slice(1);
+                customFocusedItems.push({
+                    nama: `Program Prioritas: ${fokusCap}`,
+                    kategori: 'Pengembangan',
+                    tujuan: `Mengoptimalkan capaian mutu ${bidangNama} dengan fokus utama pada ${fokus}`,
+                    sasaran: 'Peserta Didik & Guru SMP Fase D',
+                    periode: periode,
+                    waktu: `Sepanjang ${periode}`,
+                    pj: bidangNama,
+                    status: 'Direncanakan',
+                    bulan: validMonthKeys.filter((_, idx) => idx % 2 === 0).slice(0, 4)
+                });
+            }
+
+            // Prioritaskan program yang belum ada di tabel, lalu acak sedikit variasi urutannya
+            const unused = candidates.filter(c => !existingNames.has(c.nama.toLowerCase()));
+            const used = candidates.filter(c => existingNames.has(c.nama.toLowerCase()));
+            const pool = [...customFocusedItems, ...unused, ...used];
+
+            const selected = [];
+            for (let i = 0; i < jumlah; i++) {
+                const src = pool[i % pool.length];
+                selected.push({
+                    id: 'smart_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                    nama: src.nama,
+                    kategori: src.kategori,
+                    tujuan: src.tujuan,
+                    sasaran: src.sasaran,
+                    periode: periode,
+                    waktu: src.waktu,
+                    pj: src.pj,
+                    status: 'Direncanakan',
+                    bulan: [...src.bulan]
+                });
+            }
+            return selected;
+        }
+
+        async function handleGenerateAI(event) {
+            event.preventDefault();
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            const jumlah = parseInt(document.getElementById('ai-jumlah').value, 10) || 7;
+            const periode = document.getElementById('ai-periode').value;
+            const fokus = document.getElementById('ai-fokus').value.trim();
+            const mode = document.querySelector('input[name="ai-mode"]:checked')?.value || 'append';
+
+            closeModal('modal-ai');
+            const loadingBanner = document.getElementById('ai-loading-banner');
+            if (loadingBanner) loadingBanner.classList.remove('hidden');
+
+            const validMonthKeys = periode === 'Semester Ganjil'
+                ? ['Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
+                : periode === 'Semester Genap'
+                    ? ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun']
+                    : ['Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+
+            const prompt = `Buatkan ${jumlah} program kerja sekolah jenjang SMP (Fase D) untuk bidang "${bidang.nama}" (${bidang.deskripsi}) pada periode "${periode}" Tahun Pelajaran ${sekolahConfig.tahun}.
+${fokus ? `Fokus/tema khusus: ${fokus}.` : ''}
+Catatan penting: JANGAN menyertakan nominal anggaran/biaya uang. Untuk evaluasi/asesmen nasional tingkat akhir SMP gunakan istilah TKA (Tes Kemampuan Akademik) khusus kelas IX (bukan ANBK).
+Kembalikan HANYA array JSON valid tanpa markdown dengan struktur tiap objek:
+{
+  "nama": "Nama program/kegiatan spesifik SMP",
+  "kategori": "Rutin" atau "Pengembangan" atau "Insidental",
+  "tujuan": "Tujuan dan target capaian terukur",
+  "sasaran": "Sasaran kegiatan (misal: Siswa Kelas VII-IX, Guru Mapel, Orang Tua)",
+  "periode": "${periode}",
+  "waktu": "Keterangan waktu pelaksanaan (misal: Awal Semester Ganjil, Setiap Bulan)",
+  "pj": "Penanggung jawab kegiatan",
+  "bulan": array kode bulan pelaksanaan yang sesuai dari pilihan [${validMonthKeys.map(k => `"${k}"`).join(', ')}]
+}`;
+
+            let formattedItems = null;
+            let usedSource = 'AI';
+
+            // Helper untuk mem-parsing hasil JSON dari Gemini
+            const parseGeminiPayload = (responseData) => {
+                const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+                const parsed = JSON.parse(rawText);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    return parsed.map((item, index) => ({
+                        id: 'ai_' + Date.now() + '_' + index,
+                        nama: item.nama || `Program ${index + 1}`,
+                        kategori: ['Rutin', 'Pengembangan', 'Insidental'].includes(item.kategori) ? item.kategori : 'Rutin',
+                        tujuan: item.tujuan || '-',
+                        sasaran: item.sasaran || 'Warga Sekolah SMP',
+                        periode: item.periode || periode,
+                        waktu: item.waktu || 'Sesuai Jadwal',
+                        pj: item.pj || bidang.short,
+                        status: 'Direncanakan',
+                        bulan: Array.isArray(item.bulan) ? item.bulan.filter(b => validMonthKeys.includes(b)) : [validMonthKeys[0]]
+                    }));
+                }
+                return null;
+            };
+
+            // 1. Coba panggil Serverless Function Vercel (/api/generate) jika tersedia di domain hosting
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const vercelRes = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt })
+                    });
+                    if (vercelRes.ok) {
+                        const vercelData = await vercelRes.json();
+                        formattedItems = parseGeminiPayload(vercelData);
+                        if (formattedItems) usedSource = 'Gemini AI (Vercel)';
+                    }
+                }
+            } catch (err) {
+                // Lanjut ke mode berikutnya jika /api/generate belum dipasang
+            }
+
+            // 2. Coba panggilan langsung Gemini API (aktif otomatis saat berjalan di pratinjau)
+            if (!formattedItems) {
+                try {
+                    const apiKey = "";
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: {
+                                responseMimeType: "application/json",
+                                temperature: 0.7
+                            }
+                        })
+                    });
+
+                    if (res.ok) {
+                        const responseData = await res.json();
+                        formattedItems = parseGeminiPayload(responseData);
+                        if (formattedItems) usedSource = 'Gemini AI';
+                    }
+                } catch (err) {
+                    // Lanjut ke Smart Generator SMP jika dijalankan statis tanpa API Key
+                }
+            }
+
+            // 3. Fallback otomatis ke Smart Generator SMP Bawaan (100% jalan offline/statis tanpa API Key)
+            if (!formattedItems || formattedItems.length === 0) {
+                await new Promise(r => setTimeout(r, 450));
+                formattedItems = generateSmartBuiltInPrograms(
+                    activeBidangId,
+                    jumlah,
+                    periode,
+                    fokus,
+                    validMonthKeys,
+                    bidang.nama
+                );
+                usedSource = 'Smart Generator SMP';
+            }
+
+            if (mode === 'replace') {
+                programData[activeBidangId] = formattedItems;
+            } else {
+                programData[activeBidangId] = [...(programData[activeBidangId] || []), ...formattedItems];
+            }
+
+            setPeriode(periode, false);
+            saveData();
+            renderSidebar();
+            renderTable();
+            if (loadingBanner) loadingBanner.classList.add('hidden');
+            showToast(`Berhasil menyusun ${formattedItems.length} program kerja SMP (${usedSource})!`, 'success');
+        }
+
+        // =========================================================================
+        // 6. CETAK LANGSUNG / SIMPAN PDF DARI PRATINJAU & EKSPOR CSV
+        // =========================================================================
+        function printDokumen() {
+            const printableEl = document.getElementById('printable-area');
+            if (!printableEl) return;
+
+            // Kloning area dokumen dan bersihkan elemen non-cetak (.no-print)
+            const clone = printableEl.cloneNode(true);
+            clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+            // Ubah tombol matriks menjadi tanda centang bersih untuk PDF/Print
+            clone.querySelectorAll('#matriks-table-body button').forEach(btn => {
+                const isChecked = btn.classList.contains('bg-blue-600');
+                const span = document.createElement('span');
+                span.style.fontWeight = 'bold';
+                span.style.fontSize = '11pt';
+                span.textContent = isChecked ? '✓' : '';
+                btn.replaceWith(span);
+            });
+
+            // Buka jendela pratinjau cetak khusus agar berfungsi lancar di mode Preview maupun browser
+            const printWin = window.open('', '_blank', 'width=1024,height=768');
+            if (printWin) {
+                const docTitle = document.getElementById('doc-judul-program')?.textContent || 'Program Kerja Sekolah';
+                printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>${escapeHTML(docTitle)}</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <style>
+        @page { size: A4 landscape; margin: 12mm; }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #ffffff !important;
+            color: #000000 !important;
+            margin: 0;
+            padding: 16px;
+        }
+        table {
+            border-collapse: collapse !important;
+            width: 100% !important;
+            margin-top: 6px;
+        }
+        th, td {
+            border: 1px solid #000000 !important;
+            padding: 5px 7px !important;
+            color: #000000 !important;
+            font-size: 9.5pt !important;
+            vertical-align: top;
+        }
+        th {
+            background-color: #f1f5f9 !important;
+            font-weight: bold !important;
+            text-align: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .kop-link {
+            color: #1d4ed8 !important;
+            text-decoration: underline !important;
+        }
+        @media print {
+            .print-toolbar { display: none !important; }
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar" style="background:#eff6ff;border:1px solid #bfdbfe;padding:10px 14px;border-radius:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-family:sans-serif;">
+        <span style="font-size:13px;color:#1e3a8a;font-weight:600;">Pratinjau Dokumen Resmi — Pilih tujuan "Save as PDF" untuk menyimpan sebagai PDF.</span>
+        <div style="display:flex;gap:8px;">
+            <button onclick="window.print()" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;">Cetak / Simpan PDF</button>
+            <button onclick="window.close()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 12px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;">Tutup</button>
+        </div>
+    </div>
+    <div>${clone.innerHTML}</div>
+    <style>
+        thead th {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+    </style>
+    <script>
+        window.onload = function() {
+            setTimeout(function() {
+                window.focus();
+                window.print();
+            }, 600);
+        };
+    <\/script>
+</body>
+</html>`);
+                printWin.document.close();
+            } else {
+                // Fallback jika popup diblokir browser
+                window.print();
+            }
+        }
+
+        function exportToCSV() {
+            const bidang = BIDANG_LIST.find(b => b.id === activeBidangId);
+            const list = programData[activeBidangId] || [];
+            const visibleMonths = getVisibleMonths();
+            const visibleMonthKeys = visibleMonths.map(m => m.key);
+
+            const filtered = list.filter(item => {
+                if (activePeriode === 'Tahunan') return true;
+                const itemBulan = Array.isArray(item.bulan) ? item.bulan : [];
+                return item.periode === activePeriode || item.periode === 'Tahunan' || itemBulan.some(b => visibleMonthKeys.includes(b));
+            });
+
+            if (filtered.length === 0) {
+                showToast('Tidak ada data untuk diekspor.', 'error');
+                return;
+            }
+
+            const headers = [
+                'No', 'Nama Program & Kegiatan', 'Kategori', 'Periode',
+                'Tujuan & Target Capaian', 'Sasaran', 'Keterangan Waktu',
+                'Penanggung Jawab', 'Status',
+                ...visibleMonths.map(m => m.key)
+            ];
+
+            const rows = filtered.map((item, i) => {
+                const activeBln = Array.isArray(item.bulan) ? item.bulan : [];
+                return [
+                    i + 1,
+                    `"${item.nama.replace(/"/g, '""')}"`,
+                    `"${item.kategori}"`,
+                    `"${item.periode || 'Tahunan'}"`,
+                    `"${item.tujuan.replace(/"/g, '""')}"`,
+                    `"${item.sasaran.replace(/"/g, '""')}"`,
+                    `"${item.waktu.replace(/"/g, '""')}"`,
+                    `"${item.pj.replace(/"/g, '""')}"`,
+                    `"${item.status}"`,
+                    ...visibleMonths.map(m => activeBln.includes(m.key) ? '"V"' : '""')
+                ];
+            });
+
+            const csvContent = "\uFEFF" + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Program_Kerja_${bidang.short.replace(/\s+/g, '_')}_${activePeriode.replace(/\s+/g, '_')}_${sekolahConfig.tahun.replace(/\//g, '-')}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV (Excel) beserta matriks jadwal berhasil diunduh.', 'success');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Jalankan Aplikasi saat DOM Siap
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
